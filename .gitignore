@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------------------
+# Environment variables and secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# ---------------------------------------------------------------------------
+# Java / Maven (backend)
+# Maven Wrapper files (mvnw, mvnw.cmd, .mvn/) are intentionally NOT ignored.
+# ---------------------------------------------------------------------------
+target/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# ---------------------------------------------------------------------------
+# C++ / CMake (agent)
+# ---------------------------------------------------------------------------
+build/
+cmake-build-*/
+out/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.out
+
+# ---------------------------------------------------------------------------
+# Python (ml-service)
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Node.js / Next.js (frontend)
+# ---------------------------------------------------------------------------
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.npm/
+npm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Test artifacts and coverage
+# ---------------------------------------------------------------------------
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+test-results/
+playwright-report/
+blob-report/
+Testing/
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+*.log
+logs/
+
+# ---------------------------------------------------------------------------
+# Operating system files
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*:Zone.Identifier
+
+# ---------------------------------------------------------------------------
+# IDE and editor configuration (personal)
+# Shared extension recommendations are tracked; other VS Code files are not.
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*~
