@@ -2,7 +2,7 @@
 
 Sentinel is an infrastructure monitoring and anomaly detection platform. A native agent collects system performance metrics from Linux hosts. A backend service validates and stores those metrics. A web dashboard visualizes them, and a later machine learning service will flag unusual behavior.
 
-> **Status: Phase 0 (project foundation) complete. Final repository publication and verification are pending.** No application functionality has been implemented yet. This repository currently contains project documentation and configuration only. Phase 1 has not started.
+> **Status: Phase 1 (backend and database) in progress.** Milestone 1.1 is complete: a Spring Boot backend skeleton that builds, passes its tests, and exposes a local health endpoint. No monitoring functionality (host registration, metric collection, ingestion, storage, or visualization) has been implemented yet.
 
 ## Problem Statement
 
@@ -22,8 +22,8 @@ Operators need to know how their hosts are behaving over time and to notice when
 
 | Area | Status |
 | --- | --- |
-| Project documentation and conventions | Complete (Phase 0). Publication and verification pending. |
-| Backend API and database | Planned (Phase 1) |
+| Project documentation and conventions | Complete (Phase 0) |
+| Backend API and database | In progress (Phase 1). Application skeleton and health endpoint only. |
 | C++ monitoring agent | Planned (Phase 2) |
 | Monitoring dashboard | Planned (Phase 3) |
 | End-to-end MVP validation and CI | Planned (Phase 4) |
@@ -35,6 +35,7 @@ Operators need to know how their hosts are behaving over time and to notice when
 
 - Repository conventions (`.editorconfig`, `.gitattributes`, `.gitignore`)
 - Architecture, roadmap, and development environment documentation
+- Backend application skeleton (Java 21, Spring Boot 4.2, Maven Wrapper) with a loopback-only health endpoint and automated tests. See [backend/README.md](backend/README.md).
 
 ### Planned for the MVP
 
@@ -92,6 +93,7 @@ Detailed objectives, deliverables, and acceptance criteria are in [docs/roadmap.
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Development environment](docs/development.md)
+- [Backend](backend/README.md)
 - [Contributing guidelines](CONTRIBUTING.md)
 
 ## License

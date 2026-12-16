@@ -6,8 +6,8 @@ Status values: **Not started**, **In progress**, **Complete**.
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 0 | Project foundation | Complete (publication and verification pending) |
-| 1 | Backend and database | Not started |
+| 0 | Project foundation | Complete |
+| 1 | Backend and database | In progress |
 | 2 | Native monitoring agent | Not started |
 | 3 | Monitoring dashboard | Not started |
 | 4 | MVP integration and validation | Not started |
@@ -19,7 +19,7 @@ Status values: **Not started**, **In progress**, **Complete**.
 
 ## Phase 0 — Project Foundation
 
-**Status:** Complete. Final repository publication and verification are pending. No application functionality was implemented in this phase.
+**Status:** Complete. No application functionality was implemented in this phase.
 
 **Objectives**
 
@@ -45,7 +45,16 @@ Status values: **Not started**, **In progress**, **Complete**.
 
 ## Phase 1 — Backend and Database
 
-**Status:** Not started
+**Status:** In progress
+
+**Milestones**
+
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| 1.0 | Preflight verification of Java, Maven, and Docker | Complete |
+| 1.1 | Spring Boot application skeleton, Maven Wrapper, loopback-only health endpoint, baseline tests | Complete |
+| 1.2 | PostgreSQL via Docker Compose, Spring Data JPA, Flyway, Testcontainers | Not started |
+| Later | Host registration, metric ingestion, validation and error handling, bounded retrieval | Not started |
 
 **Objectives**
 

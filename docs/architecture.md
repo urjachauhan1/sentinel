@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** This document describes the **planned** architecture. No application components have been implemented yet. Sections are marked **MVP** (Phases 1–4) or **Future** (Phases 5–7).
+> **Status:** This document describes the **planned** architecture. Only the backend application skeleton (a loopback-only health endpoint, without database access or business logic) has been implemented so far. Sections are marked **MVP** (Phases 1–4) or **Future** (Phases 5–7).
 
 ## Overview
 

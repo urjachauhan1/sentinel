@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: sentinel-backend
+
+server:
+  # Local development only. Binding to the loopback interface keeps the API
+  # unreachable from other machines. Authentication and TLS must be in place
+  # before this is ever changed to a non-loopback address.
+  address: 127.0.0.1
+  # Override with the SENTINEL_SERVER_PORT environment variable.
+  port: ${SENTINEL_SERVER_PORT:8080}
+
+management:
+  endpoints:
+    # Deny-by-default: no actuator endpoint is created unless granted below.
+    access:
+      default: none
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      # Report only the aggregate status (UP/DOWN), never component details.
+      show-details: never
+      show-components: never

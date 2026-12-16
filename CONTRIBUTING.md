@@ -28,7 +28,7 @@ See [docs/development.md](docs/development.md) for required tools, versions, and
 ## Testing Expectations
 
 - Add or update automated tests for every behavior change, including invalid input and failure cases.
-- Run the relevant test suite locally before committing. Per-component commands will be documented as each component is introduced.
+- Run the relevant test suite locally before committing. Per-component commands are documented in each component's README, for example [backend/README.md](backend/README.md).
 - Never remove or weaken a test to make a build pass.
 - Distinguish unit, integration, end-to-end, and performance tests.
 - Report performance figures only when they come from real, reproducible measurements.

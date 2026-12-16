@@ -2,7 +2,7 @@
 
 This document describes the supported development environment for Sentinel and how to verify it.
 
-> **Status:** Phase 0. Only the toolchain is set up. No application components exist yet, so there are no build or test commands to run. Component-specific instructions will be added as each phase begins.
+> **Status:** Phase 1 in progress. The backend skeleton exists. Its build, test, and run commands are in [backend/README.md](../backend/README.md). Instructions for other components will be added as each phase begins.
 
 ## Supported Environment
 
@@ -19,13 +19,13 @@ Clone and work on the repository inside the Linux filesystem (for example `~/pro
 
 ## Tool Versions
 
-"Required" lists **preliminary** minimum versions. No application code exists yet, so these minimums have not been confirmed by builds or tests. They will be revised as each component's build and test suite establishes actual compatibility. "Verified" is the exact version installed in the development environment, recorded so that environment can be reproduced. Newer patch releases are expected to work.
+"Required" lists **preliminary** minimum versions, except where a component's build now confirms them (Java 21 for the backend). The remaining minimums will be revised as each component's build and test suite establishes actual compatibility. "Verified" is the exact version installed in the development environment, recorded so that environment can be reproduced. Newer patch releases are expected to work.
 
 | Tool | Required | Verified | Source |
 | --- | --- | --- | --- |
 | Ubuntu (WSL2) | 24.04 LTS | 24.04.3 LTS | Microsoft Store / `wsl --install` |
 | OpenJDK | 21 | 21.0.13.1 | Ubuntu `openjdk-21-jdk` |
-| Maven | 3.8+ | 3.8.7 | Ubuntu `maven` |
+| Maven (system) | optional | 3.8.7 | Ubuntu `maven`. Not used by the backend build, which runs Maven 3.10.3 through the wrapper. |
 | CMake | 3.20+ | 3.28.3 | Ubuntu `cmake` |
 | GCC (g++) | C++17 support (GCC 9+) | 13.3.0 | Ubuntu `build-essential` |
 | GNU Make | any recent | 4.3 | Ubuntu `build-essential` |
@@ -39,7 +39,7 @@ Clone and work on the repository inside the Linux filesystem (for example `~/pro
 | Docker Compose | v2+ | 5.8.1 | Docker Desktop |
 | Git | 2.30+ | 2.43.0 | Ubuntu `git` |
 
-The backend will use the **Maven Wrapper** (`./mvnw`), introduced in Phase 1, so builds use a pinned Maven version regardless of the globally installed one. GoogleTest will be fetched by CMake `FetchContent` at a pinned version in Phase 2 and does not need to be installed system-wide.
+The backend uses the **Maven Wrapper** (`backend/mvnw`), which downloads a pinned, checksum-verified Maven version (3.10.3) on first use, regardless of the globally installed one. GoogleTest will be fetched by CMake `FetchContent` at a pinned version in Phase 2 and does not need to be installed system-wide.
 
 ## Setup
 
@@ -272,7 +272,7 @@ git --version
 | Phase | Tools required |
 | --- | --- |
 | 0 — Foundation | Git, VS Code (optional) |
-| 1 — Backend and database | Java 21, Maven (wrapper added in this phase), Docker + Compose (PostgreSQL container) |
+| 1 — Backend and database | Java 21, Maven Wrapper (included in `backend/`), Docker + Compose (PostgreSQL container, from Milestone 1.2) |
 | 2 — Monitoring agent | g++ with C++17, CMake, Make. GoogleTest via CMake `FetchContent`. |
 | 3 — Dashboard | Node.js LTS and npm (via nvm) |
 | 4 — MVP integration | All of the above. GitHub Actions runs in CI. |
