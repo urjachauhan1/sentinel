@@ -11,7 +11,7 @@ See [docs/development.md](docs/development.md) for required tools, versions, and
 - Work in small, focused changes that address one concern at a time.
 - Follow the formatting rules in [`.editorconfig`](.editorconfig). Text files use UTF-8. LF is the default line-ending convention. The only exceptions are Windows-specific scripts (`*.bat`, `*.cmd`, `*.ps1`), which use CRLF. Both rules are defined in [`.gitattributes`](.gitattributes).
 - Keep components separated as described in [docs/architecture.md](docs/architecture.md). Only the backend accesses the database.
-- Never commit credentials, tokens, or `.env` files. Use environment variables, with placeholder values in `.env.example` once it exists.
+- Never commit credentials, tokens, or `.env` files. Use environment variables, with placeholder values in [`.env.example`](.env.example).
 - Do not introduce new frameworks, languages, or infrastructure without documenting why they are needed.
 - Update documentation when behavior, configuration, or setup changes.
 - Clearly distinguish implemented functionality from planned functionality.

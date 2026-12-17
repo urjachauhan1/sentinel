@@ -2,6 +2,37 @@ spring:
   application:
     name: sentinel-backend
 
+  # Connection settings come from SENTINEL_DB_* environment variables (see
+  # .env.example). Only non-secret values have defaults. The password has none:
+  # startup fails if SENTINEL_DB_PASSWORD is missing or empty. Tests replace this
+  # whole connection with a disposable Testcontainers database.
+  datasource:
+    url: jdbc:postgresql://${SENTINEL_DB_HOST:127.0.0.1}:${SENTINEL_DB_PORT:5433}/${SENTINEL_DB_NAME:sentinel}
+    username: ${SENTINEL_DB_USER:sentinel_app}
+    password: ${SENTINEL_DB_PASSWORD}
+    hikari:
+      pool-name: sentinel-db
+      # Maximum time a caller waits to obtain a connection from the pool
+      # (default 30s), including opening a new one when none is idle. It does not
+      # limit query execution or reads on a connection already in use. The pool
+      # size keeps Hikari's default (10) until load testing gives a reason to
+      # change it.
+      connection-timeout: 5000
+
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    # Keep database sessions scoped to service transactions, not whole HTTP requests.
+    open-in-view: false
+    show-sql: false
+
+  flyway:
+    # Versioned migrations: src/main/resources/db/migration/V<n>__<description>.sql
+    locations: classpath:db/migration
+    # Never allow `flyway clean` (drops every object in the schema).
+    clean-disabled: true
+
 server:
   # Local development only. Binding to the loopback interface keeps the API
   # unreachable from other machines. Authentication and TLS must be in place

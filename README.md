@@ -2,7 +2,7 @@
 
 Sentinel is an infrastructure monitoring and anomaly detection platform. A native agent collects system performance metrics from Linux hosts. A backend service validates and stores those metrics. A web dashboard visualizes them, and a later machine learning service will flag unusual behavior.
 
-> **Status: Phase 1 (backend and database) in progress.** Milestone 1.1 is complete: a Spring Boot backend skeleton that builds, passes its tests, and exposes a local health endpoint. No monitoring functionality (host registration, metric collection, ingestion, storage, or visualization) has been implemented yet.
+> **Status: Phase 1 (backend and database) in progress.** Milestones 1.1 and 1.2 are complete: a Spring Boot backend with a local health endpoint, connected to a PostgreSQL database run with Docker Compose, with Flyway migrations infrastructure and Testcontainers-based tests. No monitoring functionality (host registration, metric collection, ingestion, metric storage, or visualization) has been implemented yet.
 
 ## Problem Statement
 
@@ -23,7 +23,7 @@ Operators need to know how their hosts are behaving over time and to notice when
 | Area | Status |
 | --- | --- |
 | Project documentation and conventions | Complete (Phase 0) |
-| Backend API and database | In progress (Phase 1). Application skeleton and health endpoint only. |
+| Backend API and database | In progress (Phase 1). Health endpoint and database infrastructure only. No application tables or endpoints. |
 | C++ monitoring agent | Planned (Phase 2) |
 | Monitoring dashboard | Planned (Phase 3) |
 | End-to-end MVP validation and CI | Planned (Phase 4) |
@@ -36,6 +36,8 @@ Operators need to know how their hosts are behaving over time and to notice when
 - Repository conventions (`.editorconfig`, `.gitattributes`, `.gitignore`)
 - Architecture, roadmap, and development environment documentation
 - Backend application skeleton (Java 21, Spring Boot 4.2, Maven Wrapper) with a loopback-only health endpoint and automated tests. See [backend/README.md](backend/README.md).
+- Local PostgreSQL 18 in Docker Compose (loopback-only port, dedicated network, persistent volume, health check), configured through `.env`. See [docs/development.md](docs/development.md#local-database).
+- Backend database connectivity: HikariCP connection pool, Spring Data JPA, Flyway on startup, and database status in the health endpoint. Integration tests run against disposable PostgreSQL containers (Testcontainers).
 
 ### Planned for the MVP
 

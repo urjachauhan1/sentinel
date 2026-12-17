@@ -53,8 +53,9 @@ Status values: **Not started**, **In progress**, **Complete**.
 | --- | --- | --- |
 | 1.0 | Preflight verification of Java, Maven, and Docker | Complete |
 | 1.1 | Spring Boot application skeleton, Maven Wrapper, loopback-only health endpoint, baseline tests | Complete |
-| 1.2 | PostgreSQL via Docker Compose, Spring Data JPA, Flyway, Testcontainers | Not started |
-| Later | Host registration, metric ingestion, validation and error handling, bounded retrieval | Not started |
+| 1.2 | PostgreSQL via Docker Compose, Spring Data JPA, HikariCP, Flyway, database health, Testcontainers | Complete |
+| 1.2.1 | Database privilege separation (proposed, before the first domain-specific migration) | Not started |
+| Later | Host and metric schema, host registration, metric ingestion, validation and error handling, bounded retrieval | Not started |
 
 **Objectives**
 
@@ -79,6 +80,35 @@ Status values: **Not started**, **In progress**, **Complete**.
 - Historical queries enforce maximum time ranges and result sizes.
 - Schema is created solely by Flyway migrations on a fresh database.
 - No credentials are committed.
+
+
+### Milestone 1.2.1 — Database Privilege Separation
+
+**Status:** Proposed, not started. Must be completed before the first domain-specific Flyway migration, so that application tables are owned by the correct role from the beginning.
+
+**Problem.** In Milestone 1.2 the backend connects as `sentinel_app`, which the official PostgreSQL image creates as a superuser that owns every database. A bug or injected SQL in the application would have unrestricted control of the database server.
+
+**Planned scope**
+
+- **Bootstrap administrator role**: the image's `POSTGRES_USER`, used only for initialization and administration, never by the application.
+- **Flyway migration role**: owns the application schema and its objects. Used only by Flyway, through separate `spring.flyway.user` and `spring.flyway.password` settings.
+- **Restricted application role**: not a superuser, cannot create roles or databases, does not own schema objects. Granted `CONNECT` on the database, `USAGE` on the schema, and `SELECT`, `INSERT`, `UPDATE`, `DELETE` on application tables plus `USAGE` on sequences, applied to future objects through `ALTER DEFAULT PRIVILEGES` for the migration role.
+- **Separate credentials**: one password per role, generated with the documented no-overwrite procedure and kept in `.env`.
+- **Schema permissions**: revoke default `CREATE` on the application schema from `PUBLIC` and from the application role.
+- **Fresh-volume initialization**: an idempotent script in `/docker-entrypoint-initdb.d` that creates the roles. Such scripts run only when the data directory is empty.
+- **Transition for the existing development database**: documented, non-destructive SQL steps (run as the administrator) that create the new roles on the existing volume without deleting data. A volume reset remains an explicit opt-in alternative.
+- **Automated tests** (Testcontainers, using the same initialization script) proving that the application role:
+  - is not a superuser and cannot create roles or databases,
+  - cannot create, alter, or drop tables,
+  - can read and write application tables,
+  - and that Flyway migrations succeed as the migration role.
+
+**Acceptance criteria**
+
+- The backend's runtime connection uses the restricted role, and Flyway uses the migration role.
+- Privilege-restriction tests pass, along with all existing tests.
+- The existing development database is transitioned without data loss.
+- Documentation describes each role, its credentials, and the transition procedure.
 
 ---
 

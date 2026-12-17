@@ -1,0 +1,47 @@
+# Local development infrastructure for Sentinel.
+#
+# Values are read from a .env file next to this file (see .env.example).
+# Start:  docker compose up -d
+# Stop:   docker compose stop        (keeps data)
+# Remove: docker compose down        (removes container and network, keeps the volume)
+# `docker compose down -v` also deletes the database volume and all stored data.
+name: sentinel
+
+services:
+  postgres:
+    # Tag pinned to an exact minor release and Debian base. A tag is not
+    # immutable: the publisher rebuilds it for base-image security updates.
+    # Append @sha256:<digest> for a byte-identical image. Keep in sync with
+    # POSTGRES_IMAGE in the backend tests.
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_DB: ${SENTINEL_DB_NAME:-sentinel}
+      POSTGRES_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      # Required: Compose refuses to start if the password is unset or empty.
+      POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set in .env (see .env.example)}
+    ports:
+      # Loopback only. 5433 avoids clashing with a PostgreSQL already using 5432.
+      - "127.0.0.1:${SENTINEL_DB_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18+ images declare their volume at /var/lib/postgresql and keep
+      # data in the version-specific subdirectory /var/lib/postgresql/18/docker.
+      # Images for 17 and earlier used /var/lib/postgresql/data instead.
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - backend
+    healthcheck:
+      # $$ defers expansion to the container shell, so the check uses the
+      # container's own environment rather than values interpolated by Compose.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+
+networks:
+  backend: {}
+
+volumes:
+  postgres-data: {}

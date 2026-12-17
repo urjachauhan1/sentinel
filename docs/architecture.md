@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** This document describes the **planned** architecture. Only the backend application skeleton (a loopback-only health endpoint, without database access or business logic) has been implemented so far. Sections are marked **MVP** (Phases 1–4) or **Future** (Phases 5–7).
+> **Status:** This document describes the **planned** architecture. Implemented so far: the backend application skeleton (a loopback-only health endpoint) and its database infrastructure (PostgreSQL in Docker Compose, connection pool, Flyway). No application tables or business logic exist yet. Sections are marked **MVP** (Phases 1–4) or **Future** (Phases 5–7).
 
 ## Overview
 
@@ -59,7 +59,30 @@ flowchart LR
 - Enforces integrity with primary keys, foreign keys (metric → host), `NOT NULL`, and `CHECK` constraints (for example, percentages between 0 and 100).
 - Uses `timestamptz` for all timestamps.
 - Planned index: `(host_id, collected_at)` to support bounded per-host range queries.
-- Runs in Docker for local development.
+- Runs in Docker for local development (implemented, see [Database Infrastructure](#database-infrastructure-implemented)).
+
+### Database Infrastructure (Implemented)
+
+```text
+Spring Boot backend (host, 127.0.0.1:8080)
+  JPA / Hibernate  (validates only, never changes the schema)
+  Flyway           (applies db/migration scripts on startup)
+  HikariCP pool    (pool "sentinel-db", up to 10 connections)
+  PostgreSQL JDBC  --TCP, scram-sha-256-->  127.0.0.1:5433
+                                              |  published port, loopback only
+Docker Compose project "sentinel"             v
+  network sentinel_backend:  postgres (postgres:18.7-trixie), container port 5432
+  volume  sentinel_postgres-data  ->  /var/lib/postgresql  (PGDATA /var/lib/postgresql/18/docker)
+```
+
+- **JDBC** is Java's standard API for talking to a relational database. The PostgreSQL JDBC driver implements it over PostgreSQL's network protocol.
+- **HikariCP** keeps a pool of open JDBC connections and lends them out, because opening a connection (TCP plus authentication) is far slower than reusing one.
+- **JPA** is the Java persistence specification, **Hibernate** is the implementation that maps entity classes to tables, and **Spring Data JPA** generates repository implementations on top of it. There are no entities yet.
+- **Flyway** owns the schema. Versioned SQL migrations are applied in order on startup and recorded with checksums in `flyway_schema_history`. Hibernate runs with `ddl-auto=validate`, so it can detect a mismatch but never alters the schema.
+- The aggregate `/actuator/health` status includes database connectivity (`503 DOWN` when unreachable) without revealing which component failed.
+- Automated tests use disposable PostgreSQL containers (Testcontainers) rather than the development database.
+
+Setup and privilege details: [docs/development.md](development.md#local-database) and [backend/README.md](../backend/README.md).
 
 ### Next.js Dashboard (MVP)
 
@@ -106,7 +129,7 @@ flowchart LR
 | --- | --- |
 | Agent → backend | Agents are **untrusted external clients**. Payloads are validated for type, range, and size, timestamps are checked for plausibility, and the referenced host identifier must exist. Without authentication, the backend **cannot verify that the sender owns that host**: any client that can reach the API can submit metrics for any known host identifier. |
 | Browser → backend | The dashboard runs in the user's browser and is equally untrusted. Query parameters such as time ranges and limits are validated and capped server-side. |
-| Backend → database | Only the backend holds database credentials, supplied via environment variables. All queries are parameterized. |
+| Backend → database | Only the backend holds database credentials, supplied via environment variables. All queries are parameterized. The database port is published on loopback only. In development the backend currently connects as a PostgreSQL superuser. Separate migration and restricted application roles are planned in Milestone 1.2.1, before the first domain-specific migration. |
 | Backend → ML service (future) | Internal network only. Inputs and outputs are still validated at the boundary. |
 
 ### Validation, Authentication, and Authorization
@@ -151,5 +174,7 @@ The unauthenticated MVP is intended **only for local development**. Services bin
 - The MVP API has no authentication, authorization, or TLS. It cannot verify host ownership and is restricted to local development. It must not be exposed to external networks.
 - Metric coverage is initially limited to CPU and memory. Disk and network metrics are later additions.
 - No data retention or downsampling policy is defined yet.
+- The backend connects to PostgreSQL as a superuser (to be addressed in Milestone 1.2.1), and the database connection is not encrypted. Both are acceptable only for local development.
+- Loopback binding keeps services unreachable from other machines but is not a complete security boundary: local processes, Windows programs through WSL2 forwarding, and local browsers can still reach them.
 - Anomaly detection, asynchronous processing, and observability tooling are not part of the MVP.
 - Delivery from agent to backend is best-effort, with bounded retries. Samples may be lost during extended outages.
